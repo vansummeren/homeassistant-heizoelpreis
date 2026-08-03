@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Heizoelpreis",
+        "description": "Konfigurieren Sie Ihren Heizölpreis-Sensor von heizoel24.",
+        "data": {
+          "country": "Land",
+          "zip_code": "Postleitzahl",
+          "amount": "Menge (Liter)",
+          "unloading_points": "Entladestellen"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zur heizoel24-API fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung.",
+      "invalid_response": "Unerwartete Antwort von der API. Bitte überprüfen Sie Ihre Einstellungen."
+    },
+    "abort": {
+      "already_configured": "Diese Konfiguration ist bereits eingerichtet."
+    }
+  }
+}

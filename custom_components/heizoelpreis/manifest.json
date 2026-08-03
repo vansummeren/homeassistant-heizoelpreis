@@ -1,0 +1,10 @@
+{
+  "domain": "heizoelpreis",
+  "name": "Heizoelpreis",
+  "version": "1.0.0",
+  "config_flow": true,
+  "documentation": "https://github.com/vansummeren/homeassistant-heizoelpreis",
+  "issue_tracker": "https://github.com/vansummeren/homeassistant-heizoelpreis/issues",
+  "iot_class": "cloud_polling",
+  "codeowners": ["@vansummeren"]
+}
