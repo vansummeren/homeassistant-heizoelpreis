@@ -1,5 +1,14 @@
 rest:
-  - resource: https://www.heizoel24.de/DailyPriceXml.ashx?zipCode=XXXXX&litre=3000&unloadingpoints=1
+  - resource_template: >
+      {% set app = "de" %}
+      {% set zip_code = "XXXXX" %}
+      {% set amount = 3000 %}
+      {% set stations = 1 %}
+      {% if app == "ch" %}
+      https://www.heizoel24.ch/heizoel/angebotsliste?zipCode={{ zip_code }}&amount={{ amount }}&stations={{ stations }}&product=12&options=5,24,-2,11,9&cn=0&ap=0
+      {% else %}
+      https://www.heizoel24.de/DailyPriceXml.ashx?zipCode={{ zip_code }}&litre={{ amount }}&unloadingpoints={{ stations }}
+      {% endif %}
     headers:
       user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:124.0) Gecko/20100101 Firefox/124.0"
     scan_interval: 3600
