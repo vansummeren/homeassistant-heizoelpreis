@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Heizoelpreis",
+        "description": "Configure your heating oil price sensor from heizoel24.",
+        "data": {
+          "country": "Country",
+          "zip_code": "ZIP / Postal Code",
+          "amount": "Amount (litres)",
+          "unloading_points": "Unloading Points"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the heizoel24 API. Please check your internet connection.",
+      "invalid_response": "Received an unexpected response from the API. Please verify your settings."
+    },
+    "abort": {
+      "already_configured": "This configuration is already set up."
+    }
+  }
+}
