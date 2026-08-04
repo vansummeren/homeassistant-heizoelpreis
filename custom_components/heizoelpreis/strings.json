@@ -20,6 +20,15 @@
       "already_configured": "This configuration is already set up."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval_hours": "Update interval (hours)"
+        }
+      }
+    }
+  },
   "selector": {
     "country": {
       "options": {

@@ -18,6 +18,7 @@ from homeassistant.helpers.selector import (
 from .const import (
     CONF_AMOUNT,
     CONF_COUNTRY,
+    CONF_SCAN_INTERVAL_HOURS,
     CONF_UNLOADING_POINTS,
     CONF_ZIP_CODE,
     COUNTRY_AT,
@@ -25,6 +26,7 @@ from .const import (
     COUNTRY_DE,
     COUNTRY_URLS,
     DEFAULT_AMOUNT,
+    DEFAULT_SCAN_INTERVAL_HOURS,
     DEFAULT_UNLOADING_POINTS,
     DOMAIN,
     USER_AGENT,
@@ -64,6 +66,13 @@ class HeizoelpreisConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Heizoelpreis."""
 
     VERSION = 1
+
+    @staticmethod
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry,
+    ) -> HeizoelpreisOptionsFlow:
+        """Create the options flow."""
+        return HeizoelpreisOptionsFlow(config_entry)
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -114,3 +123,31 @@ class HeizoelpreisConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=schema,
             errors=errors,
         )
+
+
+class HeizoelpreisOptionsFlow(config_entries.OptionsFlow):
+    """Handle an options flow for Heizoelpreis."""
+
+    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
+        """Initialize the options flow."""
+        self._config_entry = config_entry
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Manage the options."""
+        if user_input is not None:
+            return self.async_create_entry(title="", data=user_input)
+
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_SCAN_INTERVAL_HOURS,
+                    default=self._config_entry.options.get(
+                        CONF_SCAN_INTERVAL_HOURS, DEFAULT_SCAN_INTERVAL_HOURS
+                    ),
+                ): vol.All(int, vol.Range(min=1, max=168)),
+            }
+        )
+
+        return self.async_show_form(step_id="init", data_schema=schema)
