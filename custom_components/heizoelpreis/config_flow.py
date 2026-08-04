@@ -9,19 +9,24 @@ import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResult
+from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 
 from .const import (
     CONF_AMOUNT,
     CONF_COUNTRY,
     CONF_UNLOADING_POINTS,
     CONF_ZIP_CODE,
+    COUNTRY_AT,
     COUNTRY_CH,
     COUNTRY_DE,
+    COUNTRY_URLS,
     DEFAULT_AMOUNT,
     DEFAULT_UNLOADING_POINTS,
     DOMAIN,
-    URL_CH,
-    URL_DE,
     USER_AGENT,
 )
 
@@ -30,14 +35,9 @@ async def _validate_connection(
     country: str, zip_code: str, amount: int, unloading_points: int
 ) -> str | None:
     """Return an error key if the API call fails, else None."""
-    if country == COUNTRY_DE:
-        url = URL_DE.format(
-            zip_code=zip_code, amount=amount, unloading_points=unloading_points
-        )
-    else:
-        url = URL_CH.format(
-            zip_code=zip_code, amount=amount, unloading_points=unloading_points
-        )
+    url = COUNTRY_URLS[country].format(
+        zip_code=zip_code, amount=amount, unloading_points=unloading_points
+    )
 
     headers = {"User-Agent": USER_AGENT}
     try:
@@ -47,17 +47,10 @@ async def _validate_connection(
                     return "cannot_connect"
                 text = await resp.text()
 
-        if country == COUNTRY_DE:
-            root = ET.fromstring(text)
-            price_el = root.find(".//price")
-            if price_el is None or not price_el.text:
-                return "invalid_response"
-        else:
-            import json
-            data = json.loads(text)
-            # CH API returns a list of offers; just verify it's a non-empty list
-            if not isinstance(data, list) or len(data) == 0:
-                return "invalid_response"
+        root = ET.fromstring(text)
+        price_el = root.find(".//price")
+        if price_el is None or not price_el.text:
+            return "invalid_response"
 
     except aiohttp.ClientError:
         return "cannot_connect"
@@ -99,8 +92,12 @@ class HeizoelpreisConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         schema = vol.Schema(
             {
-                vol.Required(CONF_COUNTRY, default=COUNTRY_DE): vol.In(
-                    [COUNTRY_DE, COUNTRY_CH]
+                vol.Required(CONF_COUNTRY, default=COUNTRY_DE): SelectSelector(
+                    SelectSelectorConfig(
+                        options=[COUNTRY_DE, COUNTRY_CH, COUNTRY_AT],
+                        mode=SelectSelectorMode.DROPDOWN,
+                        translation_key=CONF_COUNTRY,
+                    )
                 ),
                 vol.Required(CONF_ZIP_CODE): str,
                 vol.Required(CONF_AMOUNT, default=DEFAULT_AMOUNT): vol.All(

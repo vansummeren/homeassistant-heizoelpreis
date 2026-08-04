@@ -27,12 +27,12 @@ from .const import (
     CONF_COUNTRY,
     CONF_UNLOADING_POINTS,
     CONF_ZIP_CODE,
+    COUNTRY_AT,
     COUNTRY_CH,
     COUNTRY_DE,
+    COUNTRY_URLS,
     DOMAIN,
     SCAN_INTERVAL_SECONDS,
-    URL_CH,
-    URL_DE,
     USER_AGENT,
 )
 
@@ -69,18 +69,11 @@ class HeizoelpreisCoordinator(DataUpdateCoordinator[float]):
 
     async def _async_update_data(self) -> float:
         """Fetch latest price from API."""
-        if self._country == COUNTRY_DE:
-            url = URL_DE.format(
-                zip_code=self._zip_code,
-                amount=self._amount,
-                unloading_points=self._unloading_points,
-            )
-        else:
-            url = URL_CH.format(
-                zip_code=self._zip_code,
-                amount=self._amount,
-                unloading_points=self._unloading_points,
-            )
+        url = COUNTRY_URLS[self._country].format(
+            zip_code=self._zip_code,
+            amount=self._amount,
+            unloading_points=self._unloading_points,
+        )
 
         headers = {"User-Agent": USER_AGENT}
         try:
@@ -95,9 +88,10 @@ class HeizoelpreisCoordinator(DataUpdateCoordinator[float]):
             raise UpdateFailed(f"Error communicating with API: {err}") from err
 
         try:
-            if self._country == COUNTRY_DE:
+            if self._country == COUNTRY_CH:
+                return _parse_ch(text)
+            else:
                 return _parse_de(text)
-            return _parse_ch(text)
         except Exception as err:
             raise UpdateFailed(f"Error parsing API response: {err}") from err
 
@@ -143,7 +137,7 @@ class HeizoelpreisSensor(CoordinatorEntity[HeizoelpreisCoordinator], SensorEntit
         country: str = entry.data[CONF_COUNTRY]
         self._attr_unique_id = entry.entry_id
         self._attr_name = f"Heizoelpreis ({country.upper()})"
-        self._attr_native_unit_of_measurement = "EUR" if country == COUNTRY_DE else "CHF"
+        self._attr_native_unit_of_measurement = "CHF" if country == COUNTRY_CH else "EUR"
 
     @property
     def native_value(self) -> float | None:
