@@ -19,5 +19,14 @@
     "abort": {
       "already_configured": "This configuration is already set up."
     }
+  },
+  "selector": {
+    "country": {
+      "options": {
+        "de": "Germany",
+        "ch": "Switzerland",
+        "at": "Austria"
+      }
+    }
   }
 }
