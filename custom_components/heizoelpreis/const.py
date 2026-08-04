@@ -6,6 +6,7 @@ CONF_COUNTRY = "country"
 CONF_ZIP_CODE = "zip_code"
 CONF_AMOUNT = "amount"
 CONF_UNLOADING_POINTS = "unloading_points"
+CONF_SCAN_INTERVAL_HOURS = "scan_interval_hours"
 
 COUNTRY_DE = "de"
 COUNTRY_CH = "ch"
@@ -28,7 +29,7 @@ COUNTRY_URLS = {
 
 DEFAULT_AMOUNT = 3000
 DEFAULT_UNLOADING_POINTS = 1
-SCAN_INTERVAL_SECONDS = 3600
+DEFAULT_SCAN_INTERVAL_HOURS = 24
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:124.0) Gecko/20100101 Firefox/124.0"

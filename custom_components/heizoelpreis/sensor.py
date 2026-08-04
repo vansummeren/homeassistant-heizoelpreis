@@ -1,7 +1,6 @@
 """Sensor platform for Heizoelpreis integration."""
 from __future__ import annotations
 
-import json
 import logging
 import xml.etree.ElementTree as ET
 from datetime import timedelta
@@ -25,14 +24,13 @@ from homeassistant.helpers.update_coordinator import (
 from .const import (
     CONF_AMOUNT,
     CONF_COUNTRY,
+    CONF_SCAN_INTERVAL_HOURS,
     CONF_UNLOADING_POINTS,
     CONF_ZIP_CODE,
-    COUNTRY_AT,
     COUNTRY_CH,
-    COUNTRY_DE,
     COUNTRY_URLS,
+    DEFAULT_SCAN_INTERVAL_HOURS,
     DOMAIN,
-    SCAN_INTERVAL_SECONDS,
     USER_AGENT,
 )
 
@@ -45,8 +43,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up Heizoelpreis sensor from a config entry."""
-    coordinator = HeizoelpreisCoordinator(hass, entry)
-    await coordinator.async_config_entry_first_refresh()
+    coordinator: HeizoelpreisCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities([HeizoelpreisSensor(coordinator, entry)])
 
 
@@ -59,12 +56,15 @@ class HeizoelpreisCoordinator(DataUpdateCoordinator[float]):
         self._zip_code: str = entry.data[CONF_ZIP_CODE]
         self._amount: int = entry.data[CONF_AMOUNT]
         self._unloading_points: int = entry.data[CONF_UNLOADING_POINTS]
+        scan_interval_hours: int = entry.options.get(
+            CONF_SCAN_INTERVAL_HOURS, DEFAULT_SCAN_INTERVAL_HOURS
+        )
 
         super().__init__(
             hass,
             _LOGGER,
             name=DOMAIN,
-            update_interval=timedelta(seconds=SCAN_INTERVAL_SECONDS),
+            update_interval=timedelta(hours=scan_interval_hours),
         )
 
     async def _async_update_data(self) -> float:
@@ -88,10 +88,7 @@ class HeizoelpreisCoordinator(DataUpdateCoordinator[float]):
             raise UpdateFailed(f"Error communicating with API: {err}") from err
 
         try:
-            if self._country == COUNTRY_CH:
-                return _parse_ch(text)
-            else:
-                return _parse_de(text)
+            return _parse_de(text)
         except Exception as err:
             raise UpdateFailed(f"Error parsing API response: {err}") from err
 
@@ -105,21 +102,6 @@ def _parse_de(text: str) -> float:
         raise ValueError("Price element not found in XML response")
     return float(price_el.text.replace(",", "."))
 
-
-def _parse_ch(text: str) -> float:
-    """Parse heizoel24.ch JSON response and return the best price as float."""
-    data = json.loads(text)
-    if not isinstance(data, list) or len(data) == 0:
-        raise ValueError("Unexpected JSON structure from CH API")
-    # The list contains offer objects; pick the lowest price
-    prices = []
-    for offer in data:
-        price = offer.get("price") or offer.get("totalPrice") or offer.get("Price")
-        if price is not None:
-            prices.append(float(str(price).replace(",", ".")))
-    if not prices:
-        raise ValueError("No price found in CH API response")
-    return min(prices)
 
 
 class HeizoelpreisSensor(CoordinatorEntity[HeizoelpreisCoordinator], SensorEntity):
